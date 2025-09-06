@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Living Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <style>
+        .globe-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .location-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <div id="globe" class="globe-container"></div>
+
+    <div id="locationModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-70"></div>
+        <div class="location-card relative max-w-4xl w-full mx-4 p-8 rounded-xl shadow-2xl z-10" data-aos="zoom-in">
+            <button id="closeModal" class="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-800 transition">
+                <i data-feather="x"></i>
+            </button>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="md:w-1/2">
+                    <img id="locationImage" src="" alt="Location" class="w-full h-64 object-cover rounded-lg shadow-lg">
+                    <div class="mt-4 flex items-center gap-2">
+                        <i data-feather="map-pin" class="text-blue-400"></i>
+                        <h2 id="locationName" class="text-2xl font-bold"></h2>
+                    </div>
+                    <div class="mt-2 flex items-center gap-2">
+                        <i data-feather="users" class="text-green-400"></i>
+                        <span id="locationPopulation"></span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-2">
+                        <i data-feather="dollar-sign" class="text-yellow-400"></i>
+                        <span id="locationCost"></span>
+                    </div>
+                </div>
+                <div class="md:w-1/2">
+                    <h3 class="text-xl font-semibold mb-4">Living Experience</h3>
+                    <p id="locationDescription" class="text-gray-300"></p>
+                    <div class="mt-6 grid grid-cols-2 gap-4">
+                        <div class="flex items-center gap-2">
+                            <i data-feather="sun" class="text-orange-400"></i>
+                            <span id="locationClimate"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-feather="home" class="text-purple-400"></i>
+                            <span id="locationHousing"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-feather="heart" class="text-red-400"></i>
+                            <span id="locationHealthcare"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-feather="shield" class="text-blue-400"></i>
+                            <span id="locationSafety"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="absolute top-4 left-4 z-10">
+        <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-600">Global Living Experience</h1>
+        <p class="text-gray-300">Click anywhere on the globe to explore living conditions</p>
+    </div>
+    <div class="absolute bottom-4 right-4 z-10 text-gray-400 text-sm">
+        Created and developed by Idan Shalem
+    </div>
+
+    <script>
+        // Initialize globe
+        VANTA.GLOBE({
+            el: "#globe",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x3a86ff,
+            backgroundColor: 0x111827,
+            size: 1.00,
+            texture: "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/textures/planets/earth_atmos_2048.jpg",
+            bumpTexture: "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/textures/planets/earth_normal_2048.jpg",
+            specularTexture: "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/textures/planets/earth_specular_2048.jpg"
+        });
+
+        // Sample location data
+        const locations = {
+            'new-york': {
+                name: 'New York, USA',
+                image: 'http://static.photos/cityscape/640x360/1',
+                population: 'Population: 8.8 million',
+                cost: 'Cost of Living: Very High',
+                climate: 'Climate: Humid continental',
+                housing: 'Housing: Expensive',
+                healthcare: 'Healthcare: Excellent',
+                safety: 'Safety: Moderate',
+                description: 'New York City is a vibrant metropolis with endless opportunities. The fast-paced lifestyle comes with high costs but offers world-class amenities, cultural diversity, and career prospects.'
+            },
+            'tokyo': {
+                name: 'Tokyo, Japan',
+                image: 'http://static.photos/cityscape/640x360/2',
+                population: 'Population: 13.9 million',
+                cost: 'Cost of Living: High',
+                climate: 'Climate: Humid subtropical',
+                housing: 'Housing: Compact',
+                healthcare: 'Healthcare: Excellent',
+                safety: 'Safety: Very High',
+                description: 'Tokyo combines cutting-edge technology with traditional culture. Extremely safe and efficient, but living spaces are small and work culture can be demanding.'
+            },
+            'paris': {
+                name: 'Paris, France',
+                image: 'http://static.photos/cityscape/640x360/3',
+                population: 'Population: 2.1 million',
+                cost: 'Cost of Living: High',
+                climate: 'Climate: Oceanic',
+                housing: 'Housing: Historic but pricey',
+                healthcare: 'Healthcare: Excellent',
+                safety: 'Safety: Good',
+                description: 'Paris offers unparalleled art, cuisine, and architecture. The work-life balance is excellent, but bureaucracy can be challenging for foreigners.'
+            },
+            'cape-town': {
+                name: 'Cape Town, South Africa',
+                image: 'http://static.photos/cityscape/640x360/4',
+                population: 'Population: 4.6 million',
+                cost: 'Cost of Living: Moderate',
+                climate: 'Climate: Mediterranean',
+                housing: 'Housing: Affordable',
+                healthcare: 'Healthcare: Good (private)',
+                safety: 'Safety: Concerns in some areas',
+                description: 'Stunning natural beauty with a relaxed lifestyle. Economic inequality is significant, and safety requires careful neighborhood selection.'
+            }
+        };
+
+        // Globe click handler
+        document.getElementById('globe').addEventListener('click', (e) => {
+            // In a real app, this would determine the clicked location
+            // For demo, we'll randomly pick a location
+            const locationKeys = Object.keys(locations);
+            const randomLocation = locationKeys[Math.floor(Math.random() * locationKeys.length)];
+            showLocationInfo(locations[randomLocation]);
+        });
+
+        // Show location info
+        function showLocationInfo(location) {
+            document.getElementById('locationName').textContent = location.name;
+            document.getElementById('locationImage').src = location.image;
+            document.getElementById('locationPopulation').textContent = location.population;
+            document.getElementById('locationCost').textContent = location.cost;
+            document.getElementById('locationClimate').textContent = location.climate;
+            document.getElementById('locationHousing').textContent = location.housing;
+            document.getElementById('locationHealthcare').textContent = location.healthcare;
+            document.getElementById('locationSafety').textContent = location.safety;
+            document.getElementById('locationDescription').textContent = location.description;
+            
+            document.getElementById('locationModal').classList.remove('hidden');
+        }
+
+        // Close modal
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('locationModal').classList.add('hidden');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            AOS.init();
+            feather.replace();
+        });
+    </script>
+</body>
+</html>
